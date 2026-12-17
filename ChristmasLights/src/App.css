@@ -1,0 +1,35 @@
+.light {
+  height: 50px;
+  width: 50px;
+  border-radius: 50%;
+  margin: 10px;
+  transition: box-shadow 180ms ease;
+}
+
+.light--on {
+  box-shadow:
+    0 0 10px 4px var(--light-color),
+    0 0 24px 10px color-mix(in srgb, var(--light-color) 45%, transparent);
+}
+
+.App {
+  display: flex;
+  flex-direction: column;
+  background-color: #000;
+  height: 100vh;
+  width: 100%;
+}
+
+.lights {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 40px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 90px;
+}
+
+#interval {
+  padding: 10px 15px;
+  font-size: 19px;
+}
