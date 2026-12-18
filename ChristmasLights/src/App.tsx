@@ -20,8 +20,7 @@ const App = () => {
 
   return (
     <div className="App">
-      <h1>This is a React App</h1>
-      <p>Welcome</p>
+      <h1>Wave Motion</h1>
       <div
         className="ball-div"
         style={{
@@ -53,7 +52,7 @@ const App = () => {
           min={1}
           value={period}
           type="range"
-          id="amplitude"
+          id="period"
           onChange={(e) => setPeriod(Number(e.target.value))}
         />
       </div>
