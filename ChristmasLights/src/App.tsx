@@ -36,22 +36,15 @@ const App = () => {
         }}
       >
         {Array.from({ length: Balls }).map((_, index) => {
+          const angle = (index / Balls) * period * Math.PI - phase * speed;
+
           const translate =
             waveForm === "sine"
-              ? Math.sin((index / Balls) * period * Math.PI - phase * speed) *
-                amplitude
+              ? Math.sin(angle) * amplitude
               : waveForm === "square"
-                ? Math.sign(
-                    Math.sin(
-                      (index / Balls) * period * Math.PI - phase * speed,
-                    ),
-                  ) * amplitude
-                : ((Math.sin(
-                    (index / Balls) * period * Math.PI - phase * speed,
-                  ) +
-                    1) /
-                    2) *
-                  amplitude;
+                ? Math.sign(Math.sin(angle)) * amplitude
+                : (2 / Math.PI) * Math.asin(Math.sin(angle)) * amplitude;
+
           return <Ball key={index} translate={translate} />;
         })}
       </div>
