@@ -8,6 +8,9 @@ const App = () => {
   const [amplitude, setAmplitude] = useState(20);
   const [period, setPeriod] = useState(2);
   const [speed, setSpeed] = useState(2);
+  const [waveForm, setWaveForm] = useState<"sine" | "square" | "triangle">(
+    "sine",
+  );
 
   useEffect(() => {
     let frameID = 0;
@@ -34,46 +37,86 @@ const App = () => {
       >
         {Array.from({ length: Balls }).map((_, index) => {
           const translate =
-            Math.sin((index / Balls) * period * Math.PI - phase * speed) *
-            amplitude;
+            waveForm === "sine"
+              ? Math.sin((index / Balls) * period * Math.PI - phase * speed) *
+                amplitude
+              : waveForm === "square"
+                ? Math.sign(
+                    Math.sin(
+                      (index / Balls) * period * Math.PI - phase * speed,
+                    ),
+                  ) * amplitude
+                : ((Math.sin(
+                    (index / Balls) * period * Math.PI - phase * speed,
+                  ) +
+                    1) /
+                    2) *
+                  amplitude;
           return <Ball key={index} translate={translate} />;
         })}
       </div>
       <div className="sliders">
-        <div className="control">
-          <label htmlFor="amplitude">Amplitude</label>
-          <input
-            max={80}
-            min={10}
-            value={amplitude}
-            type="range"
-            id="amplitude"
-            onChange={(e) => setAmplitude(Number(e.target.value))}
-          />
-        </div>
-        <div className="control">
-          <label htmlFor="period">Period</label>
-          <input
-            max={8}
-            min={1}
-            value={period}
-            type="range"
-            id="period"
-            onChange={(e) => setPeriod(Number(e.target.value))}
-          />
-        </div>
-        <div className="control">
-          <label htmlFor="speed">Speed</label>
-          <input
-            max={16}
-            min={1}
-            value={speed}
-            type="range"
-            id="speed"
-            onChange={(e) => setSpeed(Number(e.target.value))}
-          />
-        </div>
+        <Slider
+          label="Amplitude"
+          value={amplitude}
+          min={10}
+          max={80}
+          onChange={(e) => setAmplitude(Number(e.target.value))}
+        />
+        <Slider
+          label="Period"
+          value={period}
+          min={1}
+          max={10}
+          onChange={(e) => setPeriod(Number(e.target.value))}
+        />
+        <Slider
+          label="Speed"
+          value={speed}
+          min={1}
+          max={16}
+          onChange={(e) => setSpeed(Number(e.target.value))}
+        />
+        <Slider
+          label="Wave Form"
+          value={waveForm === "sine" ? 1 : waveForm === "square" ? 2 : 3}
+          min={1}
+          max={3}
+          onChange={(e) =>
+            setWaveForm(
+              e.target.value === "1"
+                ? "sine"
+                : e.target.value === "2"
+                  ? "square"
+                  : "triangle",
+            )
+          }
+        />
       </div>
+    </div>
+  );
+};
+
+interface SliderProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+const Slider = ({ label, value, min, max, onChange }: SliderProps) => {
+  return (
+    <div className="control">
+      <label htmlFor={label}>{label}</label>
+      <input
+        max={max}
+        min={min}
+        value={value}
+        type="range"
+        id={label}
+        onChange={onChange}
+      />
     </div>
   );
 };
