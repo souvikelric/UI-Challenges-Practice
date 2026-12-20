@@ -1,0 +1,13 @@
+.color-preview {
+  width: 240px;
+  height: 200px;
+  border: 2px solid white;
+}
+
+.App {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
