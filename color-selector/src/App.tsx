@@ -6,7 +6,7 @@ const App = () => {
   const [currentColor, setCurrentColor] = useState("#000000");
   return (
     <div className="App">
-      <ColorPreview currentColor={currentColor} />;
+      <ColorPreview currentColor={currentColor} />
       <ColorSetter setCurrentColor={setCurrentColor} />
     </div>
   );

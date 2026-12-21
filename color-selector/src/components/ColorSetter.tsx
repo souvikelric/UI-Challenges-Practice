@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Input } from "./Input";
 
 type Props = {
   setCurrentColor: (col: string) => void;
@@ -14,10 +15,10 @@ export default function ColorSetter({ setCurrentColor }: Props) {
   }, [red, green, blue]);
 
   return (
-    <div>
-      <input value={red} onChange={(e) => setRed(e.target.value)} />
-      <input value={green} onChange={(e) => setGreen(e.target.value)} />
-      <input value={blue} onChange={(e) => setBlue(e.target.value)} />
+    <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
+      <Input value={red} onChange={setRed} />
+      <Input value={green} onChange={setGreen} />
+      <Input value={blue} onChange={setBlue} />
     </div>
   );
 }
