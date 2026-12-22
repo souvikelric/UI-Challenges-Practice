@@ -10,15 +10,17 @@ export default function ColorSetter({ setCurrentColor }: Props) {
   const [blue, setBlue] = useState("00");
 
   useEffect(() => {
-    const color = "#" + red + green + blue;
-    setCurrentColor(color);
+    if (red.length === 2 && green.length === 2 && blue.length === 2) {
+      const color = "#" + red + green + blue;
+      setCurrentColor(color);
+    }
   }, [red, green, blue]);
 
   return (
     <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
-      <Input value={red} onChange={setRed} />
-      <Input value={green} onChange={setGreen} />
-      <Input value={blue} onChange={setBlue} />
+      <Input label="Red" value={red} onChange={setRed} />
+      <Input label="Green" value={green} onChange={setGreen} />
+      <Input label="Blue" value={blue} onChange={setBlue} />
     </div>
   );
 }

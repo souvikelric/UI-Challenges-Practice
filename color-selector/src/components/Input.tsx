@@ -6,6 +6,7 @@ import {
 } from "react";
 
 type Props = {
+  label: string;
   value: string;
   onChange: Dispatch<SetStateAction<string>>;
 };
@@ -16,10 +17,14 @@ const code9 = "9".charCodeAt(0);
 const codea = "a".charCodeAt(0);
 const codez = "f".charCodeAt(0);
 
-export function Input({ value, onChange }: Props) {
+export function Input({ value, onChange, label }: Props) {
   const [error, setError] = useState<null | string>(null);
   const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
+    // input can only be 2 characters long
+    if (val.length !== 2) {
+      setError("Input must be 2 characters long");
+    }
     for (let i = 0; i < val.length; i++) {
       const code = val[i].charCodeAt(0);
       if (
@@ -28,25 +33,33 @@ export function Input({ value, onChange }: Props) {
         setError("Input can only contain 0-9 and a-f");
         return;
       }
-      setError(null);
-      onChange(val);
+      if (val.length === 2) {
+        setError(null);
+        onChange(val);
+      } else {
+        onChange(val);
+      }
     }
   };
   return (
-    <div>
-      <input
-        style={{
-          padding: "10px 15px",
-          borderRadius: "10px",
-          border: "none",
-          fontSize: "16px",
-          outline: "none",
-        }}
-        value={value}
-        onChange={onChangeHandler}
-      />
+    <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
+      <div style={{ display: "flex" }}>
+        <span>{label}</span>
+        <input
+          style={{
+            padding: "10px 15px",
+            borderRadius: "10px",
+            border: "none",
+            fontSize: "16px",
+            outline: "none",
+            marginLeft: "20px",
+          }}
+          value={value}
+          onChange={onChangeHandler}
+        />
+      </div>
       {error != null && (
-        <span style={{ marginLeft: "10px", color: "red" }}>{error}</span>
+        <span style={{ color: "red", fontSize: "14px" }}>{error}</span>
       )}
     </div>
   );
