@@ -11,35 +11,23 @@ type Props = {
   onChange: Dispatch<SetStateAction<string>>;
 };
 
-const code0 = "0".charCodeAt(0);
-const code9 = "9".charCodeAt(0);
-
-const codea = "a".charCodeAt(0);
-const codez = "f".charCodeAt(0);
-
 export function Input({ value, onChange, label }: Props) {
   const [error, setError] = useState<null | string>(null);
   const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    // input can only be 2 characters long
-    if (val.length !== 2) {
+    const val = e.target.value.toLowerCase();
+
+    if (!/^[0-9a-f]*$/.test(val)) {
+      setError("Input can only contain 0-9 and a-f");
+      return;
+    }
+
+    if (val.length > 2) {
       setError("Input must be 2 characters long");
+      return;
     }
-    for (let i = 0; i < val.length; i++) {
-      const code = val[i].charCodeAt(0);
-      if (
-        !((code <= code9 && code >= code0) || (code >= codea && code <= codez))
-      ) {
-        setError("Input can only contain 0-9 and a-f");
-        return;
-      }
-      if (val.length === 2) {
-        setError(null);
-        onChange(val);
-      } else {
-        onChange(val);
-      }
-    }
+
+    setError(val.length === 2 ? null : "Input must be 2 characters long");
+    onChange(val);
   };
   return (
     <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
@@ -55,6 +43,7 @@ export function Input({ value, onChange, label }: Props) {
             marginLeft: "20px",
           }}
           value={value}
+          maxLength={2}
           onChange={onChangeHandler}
         />
       </div>
