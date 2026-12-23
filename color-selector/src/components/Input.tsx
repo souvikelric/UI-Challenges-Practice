@@ -8,10 +8,18 @@ import {
 type Props = {
   label: string;
   value: string;
+  increment: string;
+  onIncrement: (val: string) => void;
   onChange: Dispatch<SetStateAction<string>>;
 };
 
-export function Input({ value, onChange, label }: Props) {
+export function Input({
+  value,
+  onChange,
+  label,
+  increment,
+  onIncrement,
+}: Props) {
   const [error, setError] = useState<null | string>(null);
   const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.toLowerCase();
@@ -45,6 +53,18 @@ export function Input({ value, onChange, label }: Props) {
           value={value}
           maxLength={2}
           onChange={onChangeHandler}
+        />
+        <input
+          style={{
+            marginLeft: "20px",
+            width: "40px",
+            padding: "10px 12px",
+            borderRadius: "10px",
+            border: "none",
+            outline: "none",
+          }}
+          value={increment}
+          onChange={(e) => onIncrement(e.target.value)}
         />
       </div>
       {error != null && (
