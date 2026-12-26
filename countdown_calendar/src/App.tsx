@@ -1,32 +1,44 @@
 import "./App.css";
 import "./index.css";
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 
-function formatDateForInput(date: Date | null) {
-  if (!date) return "";
+const formatDateString = (date: Date) => {
+  let day = date.getDate();
+  let month = date.toLocaleDateString("en-IN", { month: "long" });
+  let year = date.getFullYear();
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const getOrdinal = (n: number) => {
+    if (n > 3 && n < 21) return "th";
+    n = n % 10;
+    switch (n) {
+      case 1:
+        return "st";
 
-  return `${year}-${month}-${day}`;
-}
+      case 2:
+        return "nd";
+      case 3:
+        return "rd";
+      default:
+        return "th";
+    }
+  };
+
+  return `${day}${getOrdinal(day)} ${month} ${year}`;
+};
 
 export default function App() {
-  const [currDate, setCurrDate] = useState<Date | null>(new Date());
+  const [currDate, setCurrDate] = useState<string>("1st January 2027");
+
+  const handleOnChange = (e: ChangeEvent<HTMLInputElement>) => {
+    //console.log(e.target.value);
+    setCurrDate(formatDateString(new Date(e.target.value)));
+  };
 
   return (
     <div className="App">
       <h1>Countdown to </h1>
-      <h3>{currDate ? currDate.toLocaleDateString() : "No date selected"}</h3>
-      <input
-        onChange={(e) => {
-          const value = e.currentTarget.value;
-          setCurrDate(value ? new Date(`${value}T00:00:00`) : null);
-        }}
-        type="date"
-        value={formatDateForInput(currDate)}
-      />
+      <h3>{currDate}</h3>
+      <input type="date" onChange={handleOnChange} />
     </div>
   );
 }
