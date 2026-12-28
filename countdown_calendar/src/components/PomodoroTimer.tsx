@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import useFormatSeconds from "../hooks/useFormatSeconds";
 
 export default function Pomodoro() {
   const [totalPeriod, setTotalPeriod] = useState(60);
   const [currPeriod, setCurrPeriod] = useState(60);
+
+  const formattedSeconds = useFormatSeconds(currPeriod);
 
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
@@ -24,16 +27,6 @@ export default function Pomodoro() {
     }, 1000);
     return () => clearInterval(intervalId);
   }, [isRunning, currPeriod]);
-
-  const formatSecondsLeft = (sec: number) => {
-    if (sec > 60) {
-      let minutes = String(Math.floor(sec / 60)).padStart(2, "0");
-      let rem = String(sec % 60).padStart(2, "0");
-      return `${minutes}:${rem}`;
-    } else {
-      return sec;
-    }
-  };
 
   return (
     <div
@@ -89,7 +82,7 @@ export default function Pomodoro() {
           textAnchor="middle"
           dominantBaseline="middle"
         >
-          {formatSecondsLeft(currPeriod)}
+          {formattedSeconds}
         </text>
       </svg>
       <button
