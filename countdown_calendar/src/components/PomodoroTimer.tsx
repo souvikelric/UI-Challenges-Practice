@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 
 export default function Pomodoro() {
-  const [currPeriod, setCurrPeriod] = useState<number>(5000);
+  const [totalPeriod, setTotalPeriod] = useState(60);
+  const [currPeriod, setCurrPeriod] = useState(60);
+
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  const progress = totalPeriod > 0 ? currPeriod / totalPeriod : 0;
   const [isRunning, setIsRunning] = useState<boolean>(false);
 
   useEffect(() => {
@@ -42,12 +47,51 @@ export default function Pomodoro() {
         marginTop: "50px",
       }}
     >
-      <select onChange={(e) => setCurrPeriod(Number(e.target.value))}>
+      <select
+        onChange={(e) => {
+          setCurrPeriod(Number(e.target.value));
+          setTotalPeriod(Number(e.target.value));
+        }}
+      >
         <option value="60">60</option>
         <option value="300">5 minutes</option>
         <option value="900">15 minutes</option>
       </select>
-      {formatSecondsLeft(currPeriod)} seconds left
+
+      <svg viewBox="0 0 120 120" width="160" height="160">
+        <circle
+          cx="60"
+          cy="60"
+          r={radius}
+          fill="none"
+          stroke="#ddd"
+          strokeWidth="8"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r={radius}
+          fill="none"
+          stroke="tomato"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - progress)}
+          transform="rotate(-90 60 60)"
+          style={{ transition: "stroke-dashoffset 1s linear" }}
+        />
+        <text
+          style={{ color: "white" }}
+          x="60"
+          y="60"
+          fill="white"
+          fontSize={"20px"}
+          textAnchor="middle"
+          dominantBaseline="middle"
+        >
+          {formatSecondsLeft(currPeriod)}
+        </text>
+      </svg>
       <button
         style={{
           padding: "10px 20px",
