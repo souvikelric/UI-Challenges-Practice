@@ -1,4 +1,5 @@
 import "./App.css";
+import Pomodoro from "./components/PomodoroTimer";
 import ProgressBar from "./components/ProgressBar";
 import "./index.css";
 import { useEffect, useState } from "react";
@@ -38,6 +39,7 @@ export default function App() {
       <h1>Progress until January 1</h1>
       <ProgressBar completed={progress.completed} total={progress.total} />
       <div>Completed {Number(progress.percentage).toFixed(3)}%</div>
+      <Pomodoro />
     </div>
   );
 }
