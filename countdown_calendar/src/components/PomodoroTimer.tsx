@@ -14,7 +14,6 @@ export default function Pomodoro() {
 
   useEffect(() => {
     if (!isRunning) {
-      // clearInterval(intervalId);
       return;
     }
     const intervalId = setInterval(() => {
@@ -42,8 +41,16 @@ export default function Pomodoro() {
     >
       <select
         onChange={(e) => {
-          setCurrPeriod(Number(e.target.value));
-          setTotalPeriod(Number(e.target.value));
+          const nextTotalPeriod = Number(e.target.value);
+          if (!isRunning) {
+            setCurrPeriod(nextTotalPeriod);
+          } else {
+            const elapsedTime = totalPeriod - currPeriod;
+            const nextCurrPeriod = Math.max(nextTotalPeriod - elapsedTime, 0);
+            setCurrPeriod(nextCurrPeriod);
+            if (nextCurrPeriod === 0) setIsRunning(false);
+          }
+          setTotalPeriod(nextTotalPeriod);
         }}
       >
         <option value="60">60</option>
@@ -51,53 +58,74 @@ export default function Pomodoro() {
         <option value="900">15 minutes</option>
       </select>
 
-      <svg viewBox="0 0 120 120" width="160" height="160">
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          stroke="#ddd"
-          strokeWidth="8"
-        />
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          stroke="tomato"
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - progress)}
-          transform="rotate(-90 60 60)"
-          style={{ transition: "stroke-dashoffset 1s linear" }}
-        />
-        <text
-          style={{ color: "white" }}
-          x="60"
-          y="60"
-          fill="white"
-          fontSize={"20px"}
-          textAnchor="middle"
-          dominantBaseline="middle"
-        >
-          {formattedSeconds}
-        </text>
-      </svg>
-      <button
-        style={{
-          padding: "10px 20px",
-          fontSize: "16px",
-          borderRadius: "10px",
-          outline: "none",
-          border: "none",
-          cursor: "pointer",
-        }}
-        onClick={() => setIsRunning((prev) => !prev)}
-      >
+      <ProgressRing
+        circumference={circumference}
+        radius={radius}
+        progress={progress}
+        formattedSeconds={formattedSeconds}
+      />
+      <button onClick={() => setIsRunning((prev) => !prev)}>
         {isRunning ? "Pause" : "Play"}
       </button>
+      <button
+        onClick={() => {
+          setIsRunning(false);
+          setCurrPeriod(totalPeriod);
+        }}
+      >
+        Reset
+      </button>
     </div>
+  );
+}
+
+interface RingProps {
+  radius: number;
+  circumference: number;
+  progress: number;
+  formattedSeconds: string | number;
+}
+
+function ProgressRing({
+  radius,
+  circumference,
+  progress,
+  formattedSeconds,
+}: RingProps) {
+  return (
+    <svg viewBox="0 0 120 120" width="160" height="160">
+      <circle
+        cx="60"
+        cy="60"
+        r={radius}
+        fill="none"
+        stroke="#ddd"
+        strokeWidth="8"
+      />
+      <circle
+        cx="60"
+        cy="60"
+        r={radius}
+        fill="none"
+        stroke="tomato"
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={circumference * (1 - progress)}
+        transform="rotate(-90 60 60)"
+        style={{ transition: "stroke-dashoffset 1s linear" }}
+      />
+      <text
+        style={{ color: "var(--text)" }}
+        x="60"
+        y="60"
+        fill="var(--text)"
+        fontSize={"20px"}
+        textAnchor="middle"
+        dominantBaseline="middle"
+      >
+        {formattedSeconds}
+      </text>
+    </svg>
   );
 }
