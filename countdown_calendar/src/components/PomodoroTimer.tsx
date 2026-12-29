@@ -1,4 +1,4 @@
-import { useEffect, useState, useReducer } from "react";
+import { useEffect, useReducer } from "react";
 import useFormatSeconds from "../hooks/useFormatSeconds";
 
 type Period = "work" | "break";
@@ -15,7 +15,8 @@ type TimerAction =
   | { type: "START" }
   | { type: "PAUSE" }
   | { type: "RESET" }
-  | { type: "TICK" };
+  | { type: "TICK" }
+  | { type: "CHANGE_DURATION"; seconds: number };
 
 const initialState: TimerState = {
   period: "work",
@@ -25,35 +26,87 @@ const initialState: TimerState = {
 };
 
 function timerReducer(state: TimerState, action: TimerAction): TimerState {
-  return state;
+  switch (action.type) {
+    case "START":
+      return {
+        ...state,
+        status: "running",
+      };
+    case "PAUSE":
+      return { ...state, status: "paused" };
+    case "RESET":
+      return {
+        ...state,
+        status: "paused",
+        remainingSeconds: state.durationSeconds,
+      };
+    case "TICK":
+      if (state.remainingSeconds === 0) {
+        return {
+          ...state,
+          status: "complete",
+        };
+      } else {
+        return {
+          ...state,
+          remainingSeconds: state.remainingSeconds - 1,
+        };
+      }
+    case "CHANGE_DURATION":
+      let remaining = state.remainingSeconds;
+      let duration = state.durationSeconds;
+      let status = state.status;
+
+      const nextTotalPeriod = Number(action.seconds);
+      if (state.status === "paused") {
+        remaining = nextTotalPeriod;
+      } else {
+        const elapsedTime = state.durationSeconds - state.remainingSeconds;
+        const nextCurrPeriod = Math.max(nextTotalPeriod - elapsedTime, 0);
+        remaining = nextCurrPeriod;
+        if (nextCurrPeriod === 0) status = "complete";
+      }
+      return {
+        ...state,
+        remainingSeconds: remaining,
+        durationSeconds: duration,
+        status: status,
+      };
+    default:
+      return state;
+  }
 }
 
 export default function Pomodoro() {
   const [timer, dispatch] = useReducer(timerReducer, initialState);
-  const [totalPeriod, setTotalPeriod] = useState(60);
-  const [currPeriod, setCurrPeriod] = useState(60);
+  //const [totalPeriod, setTotalPeriod] = useState(60);
+  //const [currPeriod, setCurrPeriod] = useState(60);
 
-  const formattedSeconds = useFormatSeconds(currPeriod);
+  const formattedSeconds = useFormatSeconds(timer.remainingSeconds);
 
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
-  const progress = totalPeriod > 0 ? currPeriod / totalPeriod : 0;
-  const [isRunning, setIsRunning] = useState<boolean>(false);
+  const progress =
+    timer.durationSeconds > 0
+      ? timer.remainingSeconds / timer.durationSeconds
+      : 0;
+  //const [isRunning, setIsRunning] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!isRunning) {
+    if (!(timer.status === "running")) {
       return;
     }
     const intervalId = setInterval(() => {
-      if (currPeriod === 0) {
-        setIsRunning(false);
+      if (timer.remainingSeconds === 0) {
+        dispatch({ type: "PAUSE" });
         clearInterval(intervalId);
         return;
       }
-      setCurrPeriod((prev) => prev - 1);
+      dispatch({ type: "TICK" });
+      // setCurrPeriod((prev) => prev - 1);
     }, 1000);
     return () => clearInterval(intervalId);
-  }, [isRunning, currPeriod]);
+  }, [timer.status, timer.durationSeconds]);
 
   return (
     <div
@@ -69,16 +122,10 @@ export default function Pomodoro() {
     >
       <select
         onChange={(e) => {
-          const nextTotalPeriod = Number(e.target.value);
-          if (!isRunning) {
-            setCurrPeriod(nextTotalPeriod);
-          } else {
-            const elapsedTime = totalPeriod - currPeriod;
-            const nextCurrPeriod = Math.max(nextTotalPeriod - elapsedTime, 0);
-            setCurrPeriod(nextCurrPeriod);
-            if (nextCurrPeriod === 0) setIsRunning(false);
-          }
-          setTotalPeriod(nextTotalPeriod);
+          dispatch({
+            type: "CHANGE_DURATION",
+            seconds: Number(e.target.value),
+          });
         }}
       >
         <option value="60">60</option>
@@ -92,13 +139,18 @@ export default function Pomodoro() {
         progress={progress}
         formattedSeconds={formattedSeconds}
       />
-      <button onClick={() => setIsRunning((prev) => !prev)}>
-        {isRunning ? "Pause" : "Play"}
+      <button
+        onClick={() =>
+          timer.status === "paused"
+            ? dispatch({ type: "START" })
+            : dispatch({ type: "PAUSE" })
+        }
+      >
+        {timer.status === "paused" ? "Play" : "Pause"}
       </button>
       <button
         onClick={() => {
-          setIsRunning(false);
-          setCurrPeriod(totalPeriod);
+          dispatch({ type: "RESET" });
         }}
       >
         Reset
