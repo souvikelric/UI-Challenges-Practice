@@ -1,7 +1,35 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useReducer } from "react";
 import useFormatSeconds from "../hooks/useFormatSeconds";
 
+type Period = "work" | "break";
+type Status = "paused" | "running" | "complete";
+
+type TimerState = {
+  period: Period;
+  status: Status;
+  durationSeconds: number;
+  remainingSeconds: number;
+};
+
+type TimerAction =
+  | { type: "START" }
+  | { type: "PAUSE" }
+  | { type: "RESET" }
+  | { type: "TICK" };
+
+const initialState: TimerState = {
+  period: "work",
+  status: "paused",
+  durationSeconds: 60,
+  remainingSeconds: 60,
+};
+
+function timerReducer(state: TimerState, action: TimerAction): TimerState {
+  return state;
+}
+
 export default function Pomodoro() {
+  const [timer, dispatch] = useReducer(timerReducer, initialState);
   const [totalPeriod, setTotalPeriod] = useState(60);
   const [currPeriod, setCurrPeriod] = useState(60);
 
