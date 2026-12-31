@@ -54,7 +54,7 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
       }
     case "CHANGE_DURATION":
       let remaining = state.remainingSeconds;
-      let duration = state.durationSeconds;
+      //let duration = state.durationSeconds;
       let status = state.status;
 
       const nextTotalPeriod = Number(action.seconds);
@@ -69,7 +69,7 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
       return {
         ...state,
         remainingSeconds: remaining,
-        durationSeconds: duration,
+        durationSeconds: nextTotalPeriod,
         status: status,
       };
     default:
