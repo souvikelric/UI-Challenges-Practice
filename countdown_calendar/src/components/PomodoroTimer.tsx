@@ -1,11 +1,12 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import useFormatSeconds from "../hooks/useFormatSeconds";
 import { ProgressRing } from "./Ring";
 
-type Period = "work" | "break";
+type Period = "work" | "break" | "focus";
 type Status = "paused" | "running" | "complete";
 
 type TimerState = {
+  status_number: number;
   period: Period;
   status: Status;
   durationSeconds: number;
@@ -17,13 +18,31 @@ type TimerAction =
   | { type: "PAUSE" }
   | { type: "RESET" }
   | { type: "TICK" }
-  | { type: "CHANGE_DURATION"; seconds: number };
+  | { type: "CHANGE_DURATION"; seconds: number }
+  | {
+      type: "NEXT_PERIOD";
+      statusNumber: number;
+      period: Period;
+      durationSeconds: number;
+    };
+
+type Config = {
+  period: Period;
+  durationSeconds: number;
+};
+
+const DEFAULT_CONFIG: Config[] = [
+  { period: "focus", durationSeconds: 2 * 60 },
+  { period: "break", durationSeconds: 5 * 60 },
+  { period: "work", durationSeconds: 15 * 60 },
+];
 
 const initialState: TimerState = {
-  period: "work",
+  status_number: 0,
+  period: DEFAULT_CONFIG[0].period,
   status: "paused",
-  durationSeconds: 60,
-  remainingSeconds: 60,
+  durationSeconds: DEFAULT_CONFIG[0].durationSeconds,
+  remainingSeconds: DEFAULT_CONFIG[0].durationSeconds,
 };
 
 function timerReducer(state: TimerState, action: TimerAction): TimerState {
@@ -42,9 +61,10 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
         remainingSeconds: state.durationSeconds,
       };
     case "TICK":
-      if (state.remainingSeconds === 0) {
+      if (state.remainingSeconds <= 1) {
         return {
           ...state,
+          remainingSeconds: 0,
           status: "complete",
         };
       } else {
@@ -53,6 +73,16 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
           remainingSeconds: state.remainingSeconds - 1,
         };
       }
+
+    case "NEXT_PERIOD":
+      return {
+        ...state,
+        status_number: action.statusNumber,
+        period: action.period,
+        durationSeconds: action.durationSeconds,
+        remainingSeconds: action.durationSeconds,
+        status: "running",
+      };
     case "CHANGE_DURATION":
       let remaining = state.remainingSeconds;
       //let duration = state.durationSeconds;
@@ -79,6 +109,7 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
 }
 
 export default function Pomodoro() {
+  const [currConfig] = useState<Config[]>(DEFAULT_CONFIG);
   const [timer, dispatch] = useReducer(timerReducer, initialState);
 
   const formattedSeconds = useFormatSeconds(timer.remainingSeconds);
@@ -95,16 +126,26 @@ export default function Pomodoro() {
       return;
     }
     const intervalId = setInterval(() => {
-      if (timer.remainingSeconds === 0) {
-        dispatch({ type: "PAUSE" });
-        clearInterval(intervalId);
-        return;
-      }
       dispatch({ type: "TICK" });
-      // setCurrPeriod((prev) => prev - 1);
     }, 1000);
     return () => clearInterval(intervalId);
   }, [timer.status, timer.durationSeconds]);
+
+  useEffect(() => {
+    if (timer.status !== "complete") {
+      return;
+    }
+
+    const nextIndex = (timer.status_number + 1) % currConfig.length;
+    const nextPeriod = currConfig[nextIndex];
+
+    dispatch({
+      type: "NEXT_PERIOD",
+      statusNumber: nextIndex,
+      period: nextPeriod.period,
+      durationSeconds: nextPeriod.durationSeconds,
+    });
+  }, [timer.status, timer.status_number, currConfig]);
 
   return (
     <div
