@@ -40,10 +40,10 @@ export function ProgressRing({
         style={{ transition: "stroke-dashoffset 1s linear" }}
       />
       <text
-        style={{ color: "var(--text)" }}
+        style={{ color: "#222" }}
         x="60"
         y="60"
-        fill="var(--text)"
+        fill="#222"
         fontSize={"24px"}
         textAnchor="middle"
         dominantBaseline="middle"
