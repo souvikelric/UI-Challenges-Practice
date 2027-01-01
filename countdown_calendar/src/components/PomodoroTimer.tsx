@@ -1,8 +1,11 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import useFormatSeconds from "../hooks/useFormatSeconds";
 import { ProgressRing } from "./Ring";
+import "../App.css";
+import { Pause, Play, RotateCcw, Settings } from "lucide-react";
+import { Dialog } from "./Dialog";
 
-type Period = "work" | "break" | "focus";
+type Period = "Work" | "Short break" | "Long break";
 type Status = "paused" | "running" | "complete";
 
 type TimerState = {
@@ -32,9 +35,9 @@ type Config = {
 };
 
 const DEFAULT_CONFIG: Config[] = [
-  { period: "focus", durationSeconds: 2 * 60 },
-  { period: "break", durationSeconds: 5 * 60 },
-  { period: "work", durationSeconds: 15 * 60 },
+  { period: "Work", durationSeconds: 25 * 60 },
+  { period: "Short break", durationSeconds: 5 * 60 },
+  { period: "Long break", durationSeconds: 15 * 60 },
 ];
 
 const initialState: TimerState = {
@@ -109,8 +112,15 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
 }
 
 export default function Pomodoro() {
-  const [currConfig] = useState<Config[]>(DEFAULT_CONFIG);
+  const [currConfig, setCurrConfig] = useState<Config[]>(DEFAULT_CONFIG);
   const [timer, dispatch] = useReducer(timerReducer, initialState);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [durations, setDurations] = useState({
+    work: 25,
+    shortBreak: 5,
+    longBreak: 15,
+  });
+  const settingsDialog = useRef<HTMLDialogElement>(null);
 
   const formattedSeconds = useFormatSeconds(timer.remainingSeconds);
 
@@ -147,8 +157,42 @@ export default function Pomodoro() {
     });
   }, [timer.status, timer.status_number, currConfig]);
 
+  useEffect(() => {
+    if (
+      settingsOpen &&
+      settingsDialog.current &&
+      !settingsDialog.current.open
+    ) {
+      settingsDialog.current.showModal();
+    }
+  }, [settingsOpen]);
+
+  function saveSettings(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const updatedConfig: Config[] = [
+      { period: "Work", durationSeconds: durations.work * 60 },
+      { period: "Short break", durationSeconds: durations.shortBreak * 60 },
+      { period: "Long break", durationSeconds: durations.longBreak * 60 },
+    ];
+    setCurrConfig(updatedConfig);
+
+    const activePeriod = updatedConfig.find(
+      (config) => config.period === timer.period,
+    );
+    if (activePeriod) {
+      dispatch({
+        type: "CHANGE_DURATION",
+        seconds: activePeriod.durationSeconds,
+      });
+    }
+
+    settingsDialog.current?.close();
+  }
+
   return (
     <div
+      className="pomodoro-timer"
       style={{
         padding: "15px",
         border: "2px solid white",
@@ -159,18 +203,27 @@ export default function Pomodoro() {
         marginTop: "50px",
       }}
     >
-      <select
-        onChange={(e) => {
-          dispatch({
-            type: "CHANGE_DURATION",
-            seconds: Number(e.target.value),
-          });
-        }}
-      >
-        <option value="60">60</option>
-        <option value="300">5 minutes</option>
-        <option value="900">15 minutes</option>
-      </select>
+      <div className="app-details">
+        <h2 className="timer-period">{timer.period}</h2>
+        <button
+          aria-label="Open timer settings"
+          onClick={() => {
+            setDurations({
+              work: currConfig[0].durationSeconds / 60,
+              shortBreak: currConfig[1].durationSeconds / 60,
+              longBreak: currConfig[2].durationSeconds / 60,
+            });
+            setSettingsOpen(true);
+          }}
+          style={{
+            padding: "10px 15px",
+            background: "transparent",
+            cursor: "pointer",
+          }}
+        >
+          <Settings />
+        </button>
+      </div>
 
       <ProgressRing
         circumference={circumference}
@@ -178,22 +231,31 @@ export default function Pomodoro() {
         progress={progress}
         formattedSeconds={formattedSeconds}
       />
-      <button
-        onClick={() =>
-          timer.status === "paused"
-            ? dispatch({ type: "START" })
-            : dispatch({ type: "PAUSE" })
-        }
-      >
-        {timer.status === "paused" ? "Play" : "Pause"}
-      </button>
-      <button
-        onClick={() => {
-          dispatch({ type: "RESET" });
-        }}
-      >
-        Reset
-      </button>
+      <div style={{ display: "flex", gap: "10px" }}>
+        <button
+          onClick={() =>
+            timer.status === "paused"
+              ? dispatch({ type: "START" })
+              : dispatch({ type: "PAUSE" })
+          }
+        >
+          {timer.status === "paused" ? <Play /> : <Pause />}
+        </button>
+        <button
+          onClick={() => {
+            dispatch({ type: "RESET" });
+          }}
+        >
+          <RotateCcw />
+        </button>
+      </div>
+      <Dialog
+        setSettingsOpen={setSettingsOpen}
+        settingsDialog={settingsDialog}
+        saveSettings={saveSettings}
+        durations={durations}
+        setDurations={setDurations}
+      />
     </div>
   );
 }

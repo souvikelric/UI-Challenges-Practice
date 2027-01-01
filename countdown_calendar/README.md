@@ -3,7 +3,7 @@ Next learning points
 - [x] Make the timer reliable: add reset and pause/resume, and handle changing duration while running.
 - [x] Practice useReducer: model states like work, break, paused, and complete, with actions such as START, PAUSE, and RESET.
 - [x] Add automatic work and break periods, switching modes when each timer completes.
-- [ ] Add configurable work, short break, and long break durations.
+- [x] Add configurable work, short break, and long break durations.
 - [ ] Track completed Pomodoro sessions and take a long break after a configurable number of sessions.
 - [ ] Extract a usePomodoro hook once the timer logic is clear, keeping the component mostly focused on rendering.
 - [ ] Handle time accurately: avoid setInterval drift by using a target timestamp and Date.now().
