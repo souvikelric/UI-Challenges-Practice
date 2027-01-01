@@ -7,10 +7,10 @@ import { useState } from "react";
 export default function App() {
   const [completedSessions, setCompletedSessions] = useState(0);
   return (
-    <div className="App">
-      <h1>Pomodoro App</h1>
+    <main className="App">
+      <h1 className="app-title">Pomodoro App</h1>
       <Pomodoro setCompletedSessions={setCompletedSessions} />
       <ShowSessions completedSessions={completedSessions} />
-    </div>
+    </main>
   );
 }

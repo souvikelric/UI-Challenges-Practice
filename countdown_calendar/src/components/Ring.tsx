@@ -12,7 +12,12 @@ export function ProgressRing({
   formattedSeconds,
 }: RingProps) {
   return (
-    <svg viewBox="0 0 120 120" width="160" height="160">
+    <svg
+      className="progress-ring"
+      viewBox="0 0 120 120"
+      width="220"
+      height="220"
+    >
       <circle
         cx="60"
         cy="60"
@@ -39,7 +44,7 @@ export function ProgressRing({
         x="60"
         y="60"
         fill="var(--text)"
-        fontSize={"20px"}
+        fontSize={"24px"}
         textAnchor="middle"
         dominantBaseline="middle"
       >

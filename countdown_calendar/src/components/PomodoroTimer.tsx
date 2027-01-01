@@ -216,21 +216,11 @@ export default function Pomodoro({
   }
 
   return (
-    <div
-      className="pomodoro-timer"
-      style={{
-        padding: "15px",
-        border: "2px solid white",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "15px",
-        marginTop: "50px",
-      }}
-    >
+    <section className="pomodoro-timer" aria-label="Pomodoro timer">
       <div className="app-details">
         <h2 className="timer-period">{timer.period}</h2>
         <button
+          className="timer-settings-button"
           aria-label="Open timer settings"
           onClick={() => {
             setDurations({
@@ -239,11 +229,6 @@ export default function Pomodoro({
               longBreak: currConfig[2].durationSeconds / 60,
             });
             setSettingsOpen(true);
-          }}
-          style={{
-            padding: "10px 15px",
-            background: "transparent",
-            cursor: "pointer",
           }}
         >
           <Settings />
@@ -256,8 +241,10 @@ export default function Pomodoro({
         progress={progress}
         formattedSeconds={formattedSeconds}
       />
-      <div style={{ display: "flex", gap: "10px" }}>
+      <div className="timer-controls">
         <button
+          className="timer-control-primary"
+          aria-label={timer.status === "paused" ? "Start timer" : "Pause timer"}
           onClick={() =>
             timer.status === "paused"
               ? dispatch({ type: "START" })
@@ -267,6 +254,8 @@ export default function Pomodoro({
           {timer.status === "paused" ? <Play /> : <Pause />}
         </button>
         <button
+          className="timer-control-secondary"
+          aria-label="Reset timer"
           onClick={() => {
             dispatch({ type: "RESET" });
           }}
@@ -274,6 +263,8 @@ export default function Pomodoro({
           <RotateCcw />
         </button>
         <button
+          className="timer-control-secondary"
+          aria-label="Skip to next period"
           onClick={() => {
             dispatch({ type: "SKIP_NEXT" });
           }}
@@ -288,6 +279,6 @@ export default function Pomodoro({
         durations={durations}
         setDurations={setDurations}
       />
-    </div>
+    </section>
   );
 }

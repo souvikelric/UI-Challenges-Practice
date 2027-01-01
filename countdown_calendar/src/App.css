@@ -14,20 +14,161 @@ button {
   border-radius: 10px;
   outline: none;
   border: none;
-  cursor: "pointer";
+  cursor: pointer;
+}
+
+.App {
+  display: flex;
+  width: min(420px, calc(100% - 40px));
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  padding: 48px 0 40px;
+  box-sizing: border-box;
+}
+
+.app-title {
+  margin: 0 0 26px;
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.pomodoro-timer {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid rgba(119, 106, 137, 0.18);
+  border-radius: 28px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(248, 246, 251, 0.86)
+  );
+  box-shadow:
+    0 16px 40px rgba(49, 39, 67, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .app-details {
   display: flex;
-  gap: 15px;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .timer-period {
-  background: tomato;
-  color: #0c0b0b;
-  font-style: bold;
-  padding: 10px 15px;
-  border-radius: 10px;
+  margin: 0;
+  padding: 8px 13px;
+  color: #984838;
+  border-radius: 999px;
+  background: rgba(235, 116, 96, 0.13);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.timer-settings-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  color: var(--text);
+  border-radius: 50%;
+  background: rgba(120, 106, 140, 0.08);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.timer-settings-button:hover {
+  color: var(--text-h);
+  background: rgba(120, 106, 140, 0.15);
+}
+
+.progress-ring {
+  display: block;
+  width: min(220px, 70vw);
+  height: auto;
+  overflow: visible;
+}
+
+.timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timer-control-primary,
+.timer-control-secondary {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.timer-control-primary {
+  width: 56px;
+  height: 56px;
+  color: white;
+  border-radius: 19px;
+  background: linear-gradient(145deg, #ed8169, #d95f50);
+  box-shadow: 0 7px 16px rgba(208, 93, 75, 0.24);
+}
+
+.timer-control-secondary {
+  width: 44px;
+  height: 44px;
+  color: #6f687d;
+  border: 1px solid rgba(119, 106, 137, 0.13);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.timer-control-primary:hover,
+.timer-control-secondary:hover {
+  transform: translateY(-1px);
+}
+
+.timer-control-secondary:hover {
+  background: white;
+  box-shadow: 0 4px 10px rgba(49, 39, 67, 0.08);
+}
+
+.timer-control-primary:focus-visible,
+.timer-control-secondary:focus-visible,
+.timer-settings-button:focus-visible {
+  outline: 3px solid rgba(118, 86, 181, 0.45);
+  outline-offset: 3px;
+}
+
+.sessions-panel {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid rgba(119, 106, 137, 0.14);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.sessions-heading {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .timer-settings-dialog {
@@ -172,18 +313,33 @@ button {
   .timer-settings-form {
     padding: 24px 20px;
   }
+
+  .App {
+    padding-top: 32px;
+  }
+
+  .pomodoro-timer {
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .sessions-panel {
+    padding: 16px;
+  }
 }
 
 .sessions {
   display: flex;
   width: 100%;
-  padding: 30px 45px;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 
 .session-dot {
-  background-color: tomato;
-  height: 10px;
+  display: block;
+  flex: 0 0 10px;
   width: 10px;
+  height: 10px;
   border-radius: 50%;
+  background-color: #e56e5b;
 }
