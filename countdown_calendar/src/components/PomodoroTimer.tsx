@@ -1,4 +1,11 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import {
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import useFormatSeconds from "../hooks/useFormatSeconds";
 import { ProgressRing } from "./Ring";
 import "../App.css";
@@ -119,7 +126,11 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
   }
 }
 
-export default function Pomodoro() {
+export default function Pomodoro({
+  setCompletedSessions,
+}: {
+  setCompletedSessions: Dispatch<SetStateAction<number>>;
+}) {
   const [currConfig, setCurrConfig] = useState<Config[]>(DEFAULT_CONFIG);
   const [timer, dispatch] = useReducer(timerReducer, initialState);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -156,6 +167,12 @@ export default function Pomodoro() {
 
     const nextIndex = (timer.status_number + 1) % currConfig.length;
     const nextPeriod = currConfig[nextIndex];
+
+    // this means one whole pomodoro session is complete
+    // so we can increment completed sessions by 1
+    if (nextPeriod.period === "Work") {
+      setCompletedSessions((prev) => prev + 1);
+    }
 
     dispatch({
       type: "NEXT_PERIOD",
