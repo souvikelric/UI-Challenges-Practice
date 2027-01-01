@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import useFormatSeconds from "../hooks/useFormatSeconds";
 import { ProgressRing } from "./Ring";
 import "../App.css";
-import { Pause, Play, RotateCcw, Settings } from "lucide-react";
+import { Pause, Play, RotateCcw, Settings, StepForward } from "lucide-react";
 import { Dialog } from "./Dialog";
 
 type Period = "Work" | "Short break" | "Long break";
@@ -21,6 +21,7 @@ type TimerAction =
   | { type: "PAUSE" }
   | { type: "RESET" }
   | { type: "TICK" }
+  | { type: "SKIP_NEXT" }
   | { type: "CHANGE_DURATION"; seconds: number }
   | {
       type: "NEXT_PERIOD";
@@ -76,6 +77,13 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
           remainingSeconds: state.remainingSeconds - 1,
         };
       }
+
+    case "SKIP_NEXT":
+      return {
+        ...state,
+        status: "complete",
+        remainingSeconds: 0,
+      };
 
     case "NEXT_PERIOD":
       return {
@@ -247,6 +255,13 @@ export default function Pomodoro() {
           }}
         >
           <RotateCcw />
+        </button>
+        <button
+          onClick={() => {
+            dispatch({ type: "SKIP_NEXT" });
+          }}
+        >
+          <StepForward />
         </button>
       </div>
       <Dialog
