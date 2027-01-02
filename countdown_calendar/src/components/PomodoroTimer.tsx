@@ -12,8 +12,10 @@ import "../App.css";
 import { Pause, Play, RotateCcw, Settings, StepForward } from "lucide-react";
 import { Dialog } from "./Dialog";
 
-type Period = "Work" | "Short break" | "Long break";
+type Period = "Work" | "Short break" | "Long break" | "Work Again";
 type Status = "paused" | "running" | "complete";
+
+const LONG_BREAK = 4;
 
 type TimerState = {
   status_number: number;
@@ -42,10 +44,16 @@ type Config = {
   durationSeconds: number;
 };
 
+let long_break: Config = {
+  period: "Long break",
+  durationSeconds: 30 * 60,
+};
+
 const DEFAULT_CONFIG: Config[] = [
   { period: "Work", durationSeconds: 25 * 60 },
   { period: "Short break", durationSeconds: 5 * 60 },
-  { period: "Long break", durationSeconds: 15 * 60 },
+  { period: "Work Again", durationSeconds: 15 * 60 },
+  long_break,
 ];
 
 const initialState: TimerState = {
@@ -127,9 +135,11 @@ function timerReducer(state: TimerState, action: TimerAction): TimerState {
 }
 
 export default function Pomodoro({
+  completedSessions,
   setCompletedSessions,
 }: {
   setCompletedSessions: Dispatch<SetStateAction<number>>;
+  completedSessions: number;
 }) {
   const [currConfig, setCurrConfig] = useState<Config[]>(DEFAULT_CONFIG);
   const [timer, dispatch] = useReducer(timerReducer, initialState);
@@ -165,20 +175,33 @@ export default function Pomodoro({
       return;
     }
 
-    const nextIndex = (timer.status_number + 1) % currConfig.length;
-    const nextPeriod = currConfig[nextIndex];
+    let nextPeriod: Period;
+    let nextCompletedSessions = completedSessions;
 
-    // this means one whole pomodoro session is complete
-    // so we can increment completed sessions by 1
-    if (nextPeriod.period === "Work") {
-      setCompletedSessions((prev) => prev + 1);
+    switch (timer.period) {
+      case "Work":
+        nextPeriod = "Short break";
+        break;
+      case "Short break":
+        nextPeriod = "Work Again";
+        break;
+      case "Work Again":
+        nextCompletedSessions += 1;
+        setCompletedSessions(nextCompletedSessions);
+        nextPeriod =
+          nextCompletedSessions % LONG_BREAK == 0 ? "Long break" : "Work";
+        break;
+      case "Long break":
+        nextPeriod = "Work";
     }
+
+    const nextIndex = currConfig.findIndex((c) => c.period === nextPeriod);
 
     dispatch({
       type: "NEXT_PERIOD",
       statusNumber: nextIndex,
-      period: nextPeriod.period,
-      durationSeconds: nextPeriod.durationSeconds,
+      period: nextPeriod,
+      durationSeconds: currConfig[nextIndex].durationSeconds,
     });
   }, [timer.status, timer.status_number, currConfig]);
 

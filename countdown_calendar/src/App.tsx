@@ -9,7 +9,10 @@ export default function App() {
   return (
     <main className="App">
       <h1 className="app-title">Pomodoro App</h1>
-      <Pomodoro setCompletedSessions={setCompletedSessions} />
+      <Pomodoro
+        completedSessions={completedSessions}
+        setCompletedSessions={setCompletedSessions}
+      />
       <ShowSessions completedSessions={completedSessions} />
     </main>
   );
