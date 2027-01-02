@@ -17,7 +17,7 @@ type Status = "paused" | "running" | "complete";
 
 const LONG_BREAK = 4;
 
-type TimerState = {
+export type TimerState = {
   status_number: number;
   period: Period;
   status: Status;
@@ -151,14 +151,12 @@ export default function Pomodoro({
   });
   const settingsDialog = useRef<HTMLDialogElement>(null);
 
-  const formattedSeconds = useFormatSeconds(timer.remainingSeconds);
-
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const progress =
-    timer.durationSeconds > 0
-      ? timer.remainingSeconds / timer.durationSeconds
-      : 0;
+  const {
+    sec: formattedSeconds,
+    progress,
+    circumference,
+    radius,
+  } = useFormatSeconds(timer);
 
   useEffect(() => {
     if (!(timer.status === "running")) {
